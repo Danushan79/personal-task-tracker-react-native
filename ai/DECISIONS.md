@@ -1,0 +1,226 @@
+# Decision Log — Mobile
+
+Append-only. **Check here before re-litigating a technical choice.**
+
+Client-side decisions are numbered `D-M0NN`. Cross-cutting decisions that originate in the
+backend (`D-001` … `D-012`) live in `../personal-task-tracker-backend/ai/DECISIONS.md` —
+the ones that affect this repo are listed at the bottom.
+
+If a decision is reversed, add a new entry that supersedes the old one. Never edit history.
+
+---
+
+## D-M01 — The design's token values win over its prose
+**2026-09-03 · Accepted**
+
+**Decision:** the palette comes from `DESIGN.md`'s YAML frontmatter and the Tailwind config
+in the HTML files — primary `#0058bd`, error `#ba1a1a`. The prose section naming Google
+brand colours (`#4285F4`, `#34A853`, `#FBBC05`, `#EA4335`) is ignored.
+
+**Why:** the frontmatter and the config are what the 7 screens actually render, and the
+PNG screenshots confirm the deep blue, not Google blue. The prose reads as generic
+design-system boilerplate that was never reconciled with the generated tokens.
+
+**Cost:** there is **no success or warning colour** in the real palette. The one place a
+success colour is wanted — an "all caught up" empty state — uses `#388e3c`, which already
+exists in the category swatch set, rather than inventing a token.
+
+**Flag during the owner's verification pass.**
+
+---
+
+## D-M02 — The dark palette is derived, not designed
+**2026-09-03 · Accepted, needs review**
+
+**Decision:** ship the derived M3-tonal dark palette in `DESIGN_SYSTEM.md` §1.
+
+**Why:** every HTML file carries `dark:` variant classes and `app.json` already sets
+`userInterfaceStyle: "automatic"`, so dark mode is clearly intended — but the design
+defines **no dark values at all**. Shipping light-only would look broken on a device set
+to dark; blocking on the designer would stall every screen.
+
+**Cost:** the dark scheme is an educated guess. It follows the M3 convention (swap the
+surface/on-surface ends, lift primary to the `primaryFixedDim` tone), so it should be close,
+but it is the one part of the system not traceable to source.
+
+**Review at M10.1 and in the owner's verification pass.**
+
+---
+
+## D-M03 — `@expo/vector-icons` with an explicit mapping table
+**2026-09-03 · Accepted**
+
+**Decision:** map all 41 Material Symbols to `MaterialIcons` (plus `MaterialCommunityIcons`
+for the one gap), behind a single `<Icon>` component. The table is in `DESIGN_SYSTEM.md` §7.
+
+**Why:** Material Symbols is a variable webfont with no React Native build. Loading the TTF
+via `expo-font` would work but gives no type safety, no tree-shaking, and no fill-variant
+support — the designs toggle `FILL 0`/`FILL 1` on the same symbol in several places.
+`@expo/vector-icons` is already a transitive Expo dependency, so this costs nothing.
+
+**Cost:** names differ (`delete` -> `delete-outline`, `warning` -> `warning-amber`), and
+fill variants are separate names rather than an axis. Both are absorbed by the `Icon`
+wrapper, which is why importing `MaterialIcons` directly anywhere is forbidden.
+
+**`event_repeat`** has no MaterialIcons equivalent — it is the sole reason `Icon` supports
+two icon sets.
+
+---
+
+## D-M04 — One text-field style: filled, everywhere
+**2026-09-03 · Accepted**
+
+**Decision:** all text inputs use the filled style — `surface` fill, radius 8, 2px `primary`
+bottom border on focus. The Sign In screen's transparent/underlined variant is not used.
+
+**Why:** Sign In and Sign Up render the same control two different ways, which is a
+generation artefact rather than intent. `DESIGN.md` settles it explicitly: *"Underlined or
+outlined styles are replaced by a solid neutral_surface fill with an 8px radius. Focus
+state is indicated by a 2px primary_color bottom border."* The filled box also gives a
+larger, more reliable touch target on Android.
+
+**Cost:** the Sign In screen will not match its mock pixel-for-pixel. It will match the
+design system, and every other screen.
+
+---
+
+## D-M05 — TanStack Query as the only store
+**2026-09-03 · Accepted**
+
+**Decision:** server state in TanStack Query v5; session in a small React Context backed by
+`expo-secure-store`; local UI state in `useState`. **No Redux, no Zustand, no MMKV.**
+
+**Why:** essentially everything on screen is server state with a cache — tasks,
+categories, the dashboard, the user. That is what Query already is. A second store would
+mirror the same data and become the copy that goes stale. Query also gives optimistic
+updates (needed for NFR-7), refetch-on-focus, and invalidation for free.
+
+**Cost:** cross-screen ephemeral UI state (a filter shared between two screens) has no
+home. Solved with route params, which are deep-linkable anyway.
+
+---
+
+## D-M06 — `StyleSheet.create` with tokens; no NativeWind
+**2026-09-03 · Accepted**
+
+**Decision:** plain `StyleSheet.create`, with colours applied inline from `useTheme()`.
+
+**Why:** the source is Tailwind HTML, so NativeWind looks tempting — but it is a Babel
+transform plus a runtime, and the design is a **fixed token set**, not an arbitrary utility
+space. Once the tokens are in `constants/theme.ts` there is nothing left for a utility
+framework to do. The repo has no CSS-in-JS dependency today, and `reactCompiler` is on;
+adding a style transform is added risk for no gain.
+
+**Cost:** more verbose than `className="flex-row gap-md"`. Acceptable, and explicit.
+
+---
+
+## D-M07 — Custom headers, not the native stack header
+**2026-09-03 · Accepted**
+
+**Decision:** `headerShown: false` globally; each screen renders its own `AppBar` variant.
+
+**Why:** every designed screen has a bespoke bar — icon + wordmark, ✕/title/Save,
+back/edit/delete, hamburger/wordmark/avatar. Bending `Stack.Screen` options into those
+shapes costs more than rendering a `View`, and the result is harder to keep consistent
+across platforms.
+
+**Cost:** back-gesture behaviour and safe-area insets must be handled manually. Note that
+`app.json` already sets `predictiveBackGestureEnabled: false`, so Android's predictive back
+is not in play.
+
+---
+
+## D-M08 — Single-flight token refresh
+**2026-09-03 · Accepted**
+
+**Decision:** concurrent 401s share **one** in-flight refresh promise; the retry happens
+once; a failed refresh signs the user out.
+
+**Why:** refresh tokens **rotate** with reuse detection (backend D-001). Six parallel
+screen queries hitting 401 would fire six refreshes; five would present an
+already-rotated token, and the server would revoke the entire family and log the user out.
+This is the single subtlest bug available in the client, and it only appears under
+concurrency — which is the normal case on the Dashboard.
+
+**Cost:** a little promise-caching complexity in `client.ts`. Task M2.2's acceptance
+criterion tests it explicitly.
+
+---
+
+## D-M09 — Send `dueDate` and `dueTime` separately; never a composed ISO string
+**2026-09-03 · Accepted**
+
+**Decision:** the client posts `dueDate` (`YYYY-MM-DD`) and `dueTime` (`HH:mm`) as separate
+strings. The server composes the instant.
+
+**Why:** this mirrors backend D-002. Composing a UTC instant client-side requires the
+timezone rules for the date-only case (end-of-day, not midnight — backend D-003), and any
+divergence between client and server produces tasks in the wrong day bucket. One
+implementation, server-side, cannot diverge from itself.
+
+**Cost:** the client re-derives date and time from `dueAt` for display rather than echoing
+its own input.
+
+---
+
+## D-M10 — Voice capture is scheduled last and stubbed until then
+**2026-09-03 · SUPERSEDED by D-M11**
+
+**Decision (superseded):** phase M9; until then M6.6 renders the mic button **disabled**
+with the caption "Voice input coming soon".
+
+**Why it changed:** this rested entirely on the transcription approach being unresolved and
+on the likely default breaking Expo Go. The owner resolved `OPEN_QUESTIONS.md` Q1 on
+2026-09-03 — the UI is ours, the recognizer is theirs — which removes both concerns. See
+D-M11.
+
+---
+
+## D-M11 — Voice UI built to spec against a `VoiceRecognizer` interface
+**2026-09-03 · Accepted · supersedes D-M10**
+
+**Decision:** build the **complete voice capture UI** — every state, animation, and piece
+of copy in the design. It talks to a `VoiceRecognizer` interface (specified in
+`ARCHITECTURE.md`, "Voice capture seam"). Ship a `MockVoiceRecognizer` that replays the
+prototype's own scripted timings. **Do not implement speech recognition**; the owner does
+that separately and registers their implementation at one line in
+`src/features/voice/index.ts`.
+
+**Why:** the owner's instruction — *"leave the transcription, I will implement it
+separately, but create the UI."* The design specifies the UI completely: button states,
+the colour flip to `error-container`, the pulse, the panel's 300ms slide-in, the shimmer,
+apply-on-finish, cancel-on-second-tap, and even the prototype's exact timings (2500ms to
+transcript, 1000ms to auto-stop). None of that needed the recognizer to be decided.
+
+**Why an interface rather than a TODO comment:** the seam is what makes the handoff a
+one-file change instead of a UI rewrite. It also means the mock drives the real UI in
+development, so every state is exercised and reviewable now rather than first seen when the
+engine lands.
+
+**Consequences:**
+- Voice UI moves **into v1** (phase M9 is no longer blocked and no longer a fast-follow).
+- **Expo Go keeps working through all of v1** — the mock is plain JavaScript with no native
+  module. This was the whole reason D-M10 pushed the feature last.
+- M6.6 becomes the section's static layout; M9 makes it interactive.
+- The permission flow (FR-5.6) is **UI only** — `requestPermission()` is part of the
+  interface, so the mock grants immediately and the owner's implementation does the real ask.
+
+**Cost:** the feature is visually complete but inert until the owner's recognizer lands.
+That is the explicit intent.
+
+---
+
+## Backend decisions that constrain this repo
+
+Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:
+
+| ID | Effect here |
+| -- | ----------- |
+| **D-002** | `dueAt` + `hasTime`; send date and time separately (see D-M09) |
+| **D-003** | date-only tasks are stored at end-of-day, so a date-only task stays in "Today" all day |
+| **D-004** | overdue is **day-granular** — a task due 17:00 today is not overdue at 18:00 today; the UI must not compute its own overdue flag |
+| **D-005** | `isOverdue`, `lateCompletion`, and `taskCount` are **server-computed**; never derive them client-side, or the two will disagree |
+| **D-007** | completing a recurring task returns a `nextOccurrence` — the client branches on it |
+| **D-011** | bare resources, no `{ data }` envelope; the existing `client.ts` already assumes this |
+| **D-012** | one `/dashboard/summary` call drives the whole Dashboard, with sections pre-sorted — do not re-sort them |
