@@ -95,3 +95,15 @@ src/
 Generation](https://docs.expo.dev/workflow/continuous-native-generation/) setup. Run
 `npx expo prebuild` to generate them locally, or use [EAS Build](https://docs.expo.dev/build/introduction/)
 for release builds. Day-to-day development needs neither.
+
+### Building an APK
+
+The `preview` profile in [eas.json](eas.json) is configured with `"buildType": "apk"`, so it
+produces an installable `.apk` (the `production` profile builds an `.aab` for the Play Store):
+
+```bash
+npx eas-cli build --platform android --profile preview
+```
+
+Requires being logged in to EAS (`npx eas-cli login`). Bump the app version in
+[app.json](app.json) (and [package.json](package.json)) before a release build.
