@@ -63,3 +63,29 @@ This is *why things happened*. Current state lives in `PROGRESS.md` — do not d
   regardless of API progress — design system, shell, shared components.
 - Notes: **nothing is committed** — the scaffold and the whole `ai/` folder are untracked on
   top of `a900230`. Commit before starting M0.
+
+---
+
+## 2026-09-05 — M1 through M9 built end to end; M10 partial
+
+- Done: all of M1, M2, M3, M4, M5, M6, M7, M8, M9. M10.3, M10.4, M10.6. Every task's
+  `npm run typecheck && npm run lint` passed, and `npx expo export --platform android`
+  was bundle-checked after every phase (no device/emulator was available this session).
+- In progress: none. M10.1 (dark mode audit) and M10.2 (accessibility audit) need a real
+  device/TalkBack pass; M10.5 (performance) needs profiling on-device. None of the three
+  are startable without one.
+- Decisions: D-M12 (`Stack.Protected` over the manual `<Redirect>` gate), D-M13 (correcting
+  the stale "`@expo/vector-icons` already present" claim — it wasn't, installed in M1.3),
+  D-M14 (`useState(() => new Animated.Value(x))`, never `useRef(...).current` — this repo's
+  `react-hooks/refs` rule forbids it), D-M15 (the one `set-state-in-effect` disable pattern
+  for "stay mounted through an exit animation" components).
+- Notes: **the backend is now the bottleneck, not mobile.** It still only has `GET
+  /health` (confirmed again this session). Every screen is built and wired to the typed
+  API layer per `ai/API_CONTRACT.md`, but none of it has run against a live backend —
+  only bundled and typechecked. Vitest was set up in M3.1 (108 -> 112 tests by the end of
+  the session) and used to backfill tests TESTING.md had called "must be tested" for
+  earlier phases (tint, icon mapping, single-flight refresh) once the infra existed.
+  `@react-native-community/netinfo` and `@react-native-community/datetimepicker` (already
+  listed as installed but verify before trusting) are now real dependencies. The Tasks
+  tab-bar icons and the Dashboard's empty-vs-all-caught-up heuristic are both
+  inferences not explicitly nailed down in the extracted spec — flagged in `PROGRESS.md`.

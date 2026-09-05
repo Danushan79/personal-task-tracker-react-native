@@ -12,10 +12,12 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Fab } from '@/components/ui/fab';
 import { Icon } from '@/components/ui/icon';
+import { OfflinePill } from '@/components/ui/offline-pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCategories, useDeleteCategory } from '@/hooks/use-categories';
+import { useIsOnline } from '@/hooks/use-is-online';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/types/api';
 
@@ -29,6 +31,7 @@ export default function CategoriesScreen() {
   const theme = useTheme();
   const { data, isPending, isError, error, refetch, isRefetching } = useCategories();
   const deleteCategory = useDeleteCategory();
+  const isOnline = useIsOnline();
   const [sheet, setSheet] = useState<Sheet>({ kind: 'none' });
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -67,6 +70,8 @@ export default function CategoriesScreen() {
             <View style={[styles.avatar, { backgroundColor: theme.primaryContainer }]} />
           </Link>
         </View>
+
+        {!isOnline && <OfflinePill />}
 
         <View style={styles.pageHeading}>
           <ThemedText type="headlineLgMobile">Categories</ThemedText>

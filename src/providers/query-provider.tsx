@@ -1,4 +1,5 @@
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
+import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
@@ -7,6 +8,14 @@ import { AppState, type AppStateStatus } from 'react-native';
 function onAppStateChange(status: AppStateStatus) {
   focusManager.setFocused(status === 'active');
 }
+
+// Same guide, for online/offline: without this, a query that failed while offline won't
+// retry on its own once the connection comes back (NFR-10).
+onlineManager.setEventListener((setOnline) => {
+  return NetInfo.addEventListener((state) => {
+    setOnline(state.isConnected != null && state.isConnected && Boolean(state.isInternetReachable));
+  });
+});
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient());

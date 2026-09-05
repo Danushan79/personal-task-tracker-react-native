@@ -11,11 +11,13 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Fab } from '@/components/ui/fab';
 import { Icon } from '@/components/ui/icon';
+import { OfflinePill } from '@/components/ui/offline-pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { useDashboard } from '@/hooks/use-dashboard';
+import { useIsOnline } from '@/hooks/use-is-online';
 import { useCompleteTask } from '@/hooks/use-tasks';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -33,6 +35,7 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const { data, isPending, isError, error, refetch, isRefetching } = useDashboard();
   const completeTask = useCompleteTask();
+  const isOnline = useIsOnline();
 
   return (
     <ThemedView style={styles.screen}>
@@ -52,6 +55,8 @@ export default function DashboardScreen() {
             </View>
           </Link>
         </View>
+
+        {!isOnline && <OfflinePill />}
 
         <ScrollView
           contentContainerStyle={styles.content}

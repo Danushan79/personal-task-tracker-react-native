@@ -11,11 +11,13 @@ import { TaskCard } from '@/components/task/task-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Fab } from '@/components/ui/fab';
+import { OfflinePill } from '@/components/ui/offline-pill';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCategories } from '@/hooks/use-categories';
+import { useIsOnline } from '@/hooks/use-is-online';
 import { useCompleteTask, useReopenTask, useTaskList } from '@/hooks/use-tasks';
 import { useTheme } from '@/hooks/use-theme';
 import type { Task, TaskBucket } from '@/types/api';
@@ -47,6 +49,7 @@ export default function TasksScreen() {
   const categoriesQuery = useCategories();
   const completeTask = useCompleteTask();
   const reopenTask = useReopenTask();
+  const isOnline = useIsOnline();
 
   const listParams = useMemo(() => {
     if (tab === 'completed') {
@@ -106,6 +109,8 @@ export default function TasksScreen() {
         <View style={[styles.appBar, { borderBottomColor: theme.outlineVariant }]}>
           <ThemedText type="headlineMd">Tasks</ThemedText>
         </View>
+
+        {!isOnline && <OfflinePill />}
 
         <View style={styles.segmented}>
           <SegmentedControl

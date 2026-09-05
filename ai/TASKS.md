@@ -413,10 +413,10 @@ the relevant phase shipped. The mapping is in the last section.
 
 - [ ] **M10.1 — Dark mode audit** — every screen in both schemes; the derived dark palette (D-M02) reviewed against the designer's intent.
 - [ ] **M10.2 — Accessibility audit** — `DESIGN_SYSTEM.md` §9: 48dp targets, labels, largest font scale, reduced motion.
-- [ ] **M10.3 — Offline behaviour** — cached reads render, mutations fail clearly, the offline pill appears (NFR-10).
-- [ ] **M10.4 — Error-state sweep** — every screen handles 401 / 404 / 429 / 500 / network without a crash or a blank page.
+- [x] **M10.3 — Offline behaviour** — cached reads render, mutations fail clearly, the offline pill appears (NFR-10).
+- [x] **M10.4 — Error-state sweep** — every screen handles 401 / 404 / 429 / 500 / network without a crash or a blank page.
 - [ ] **M10.5 — Performance** — long lists, image loading, no dropped frames on the completion animation.
-- [ ] **M10.6 — Update the repo `README.md`** — screens, routes, state, and how to run against the backend.
+- [x] **M10.6 — Update the repo `README.md`** — screens, routes, state, and how to run against the backend.
 
 ---
 
