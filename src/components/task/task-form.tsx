@@ -11,6 +11,7 @@ import { Fab } from '@/components/ui/fab';
 import { Icon } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ThemedText } from '@/components/ui/themed-text';
+import { VoiceSection } from '@/components/task/voice-section';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCategories } from '@/hooks/use-categories';
 import { useTheme } from '@/hooks/use-theme';
@@ -210,14 +211,7 @@ export function TaskForm({ mode, initialTask, submitting, submitError, onSubmit 
         {bannerError && <ErrorBanner message={bannerError} />}
 
         {mode === 'create' && (
-          <View style={styles.voiceSection}>
-            <View style={[styles.micButton, { backgroundColor: theme.primaryContainer }]}>
-              <Icon name="mic" size={30} color={theme.onPrimaryContainer} filled />
-            </View>
-            <ThemedText type="labelMd" themeColor="outline">
-              Tap to speak
-            </ThemedText>
-          </View>
+          <VoiceSection onTranscript={(text) => setValues((prev) => ({ ...prev, title: text }))} />
         )}
 
         <TextInput
@@ -416,18 +410,6 @@ const styles = StyleSheet.create({
     padding: Spacing.marginMobile,
     gap: Spacing.md,
     paddingBottom: 96,
-  },
-  voiceSection: {
-    alignItems: 'center',
-    paddingVertical: Spacing.xl,
-    gap: Spacing.sm,
-  },
-  micButton: {
-    width: 64,
-    height: 64,
-    borderRadius: Radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   titleInput: {
     borderRadius: Radius.lg,

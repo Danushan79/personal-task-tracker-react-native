@@ -350,7 +350,7 @@ the relevant phase shipped. The mapping is in the last section.
 > **No native or audio dependency may be added in this phase.** The mock is plain
 > JavaScript, which is what keeps Expo Go working through v1.
 
-- [ ] **M9.1 — `VoiceRecognizer` interface + registration point**
+- [x] **M9.1 — `VoiceRecognizer` interface + registration point**
   `Reads:` `ARCHITECTURE.md` (Voice capture seam)
   `src/features/voice/types.ts` exactly as specified — `VoiceStatus`, `VoiceErrorCode`,
   `VoiceError`, `VoiceHandlers`, `VoiceSession`, `VoiceRecognizer`. Plus `index.ts` with
@@ -358,7 +358,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** the interface matches the spec character-for-character; no audio or native
   import appears anywhere in `src/features/voice/`.
 
-- [ ] **M9.2 — `MockVoiceRecognizer`**
+- [x] **M9.2 — `MockVoiceRecognizer`**
   `Reads:` `ARCHITECTURE.md` (Voice capture seam — The mock)
   The scripted timings from the prototype: interim text growing to 2500ms, final at 3500ms,
   `"Review Q3 design specifications"`. `isAvailable()` and `requestPermission()` resolve
@@ -367,7 +367,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** `cancel()` mid-session produces **no** subsequent handler call — that is the
   bug that would let a cancelled transcript overwrite the title anyway.
 
-- [ ] **M9.3 — `useVoiceCapture` hook**
+- [x] **M9.3 — `useVoiceCapture` hook**
   `Reads:` `ARCHITECTURE.md` (Voice capture seam — The hook), `SCREEN_ANALYSIS.md` §5 (a)
   The state machine: `idle -> requesting-permission -> listening -> transcribing -> idle`,
   with `error` reachable from any state and cleared on the next tap. `toggle()` starts from
@@ -376,21 +376,21 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** unit tests over the transitions, driven by the mock; a cancel never calls
   `onTranscript`.
 
-- [ ] **M9.4 — Mic button states**
+- [x] **M9.4 — Mic button states**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (a), `DESIGN_SYSTEM.md` §6
   Idle -> listening flips the fill to `error-container` and the icon to
   `on-error-container`, pulses the icon, and changes the caption to "Listening..." in
   `primary`. Reanimated, not `LayoutAnimation`.
   **Accept:** all five statuses render distinctly; the pulse respects reduced-motion.
 
-- [ ] **M9.5 — Transcription panel**
+- [x] **M9.5 — Transcription panel**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (a)
   Slides in below the mic (opacity 0->1, translateY 8->0, 300ms): `surface-container-low`,
   radius `xl`, padding `md`, 1px `outline-variant`. Small italic "Transcribing..." line
   plus the interim text in `body-lg` with a shimmer. Slides out on finish or cancel.
   **Accept:** interim text updates live from the mock without the panel remounting.
 
-- [ ] **M9.6 — Apply, cancel, permission, and error states**
+- [x] **M9.6 — Apply, cancel, permission, and error states**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (a), `PRD.md` FR-5.4–5.6
   `onFinal` writes the transcript into the Title field (FR-5.4). A second tap cancels
   without applying (FR-5.5). `requestPermission()` on first tap only (FR-5.6); a denial
@@ -399,7 +399,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** all five `VoiceErrorCode` paths render an inline message — **never a blocking
   alert** — and the typed form stays fully usable in every one of them.
 
-- [ ] **M9.7 — Handoff note for the owner**
+- [x] **M9.7 — Handoff note for the owner**
   `Reads:` `ARCHITECTURE.md` (Voice capture seam)
   A short `src/features/voice/README.md`: the interface, the one line to change in
   `index.ts`, which UI states each callback drives, and the contract that `cancel()` must
