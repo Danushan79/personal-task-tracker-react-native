@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { dashboardApi } from '@/api/dashboard.api';
 import { getDeviceTimeZone } from '@/utils/date';
@@ -14,12 +14,27 @@ export function useDashboard() {
     queryFn: () => dashboardApi.summary(),
   });
 
+  // useQuery returns a new `query` object every render, so closing over it directly would
+  // make this callback's identity change every render too — and since useFocusEffect
+  // re-fires its effect whenever the callback identity changes (not just on real focus
+  // transitions), that turns into an infinite refetch loop that never lets the
+  // RefreshControl spinner settle. Route through a ref so the callback stays stable.
+  const refetchRef = useRef(query.refetch);
+  refetchRef.current = query.refetch;
+
+  const isInitialFocus = useRef(true);
+
   useFocusEffect(
-    // expo-router's own contract for this hook: wrap in useCallback to avoid re-running
-    // the effect every render (see the hook's own doc comment) — not render-perf memoization.
     useCallback(() => {
-      query.refetch();
-    }, [query]),
+      // Skip the focus that fires right after mount — useQuery already fetches then, so
+      // refetching here too flips isRefetching true and pops the pull-to-refresh spinner
+      // at the top on first load.
+      if (isInitialFocus.current) {
+        isInitialFocus.current = false;
+        return;
+      }
+      refetchRef.current();
+    }, []),
   );
 
   return query;
