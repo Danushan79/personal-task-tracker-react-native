@@ -5,13 +5,14 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 
-export default function HomeScreen() {
+// Placeholder — the designed screen (grouped list, filters) is built in M5.
+export default function TasksScreen() {
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView edges={['bottom']} style={styles.safeArea}>
-        <ThemedText type="headlineLgMobile">Personal Task Tracker</ThemedText>
+      <SafeAreaView style={styles.safeArea}>
+        <ThemedText type="headlineLgMobile">Tasks</ThemedText>
         <ThemedText type="bodyMd" themeColor="onSurfaceVariant">
-          Scaffold ready. Build the task list in src/app/index.tsx.
+          Built out in M5.
         </ThemedText>
       </SafeAreaView>
     </ThemedView>
@@ -19,12 +20,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-    padding: Spacing.marginMobile,
-    gap: Spacing.md,
-  },
+  container: { flex: 1 },
+  safeArea: { flex: 1, padding: Spacing.marginMobile, gap: Spacing.md },
 });

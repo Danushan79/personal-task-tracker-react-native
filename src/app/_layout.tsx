@@ -6,31 +6,65 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AuthProvider, type AuthStatus } from '@/providers/auth-provider';
+import { QueryProvider } from '@/providers/query-provider';
+import { useAuth } from '@/hooks/use-auth';
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
 
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryProvider>
+        <AuthProvider>
+          <AppShell fontsLoaded={fontsLoaded} />
+        </AuthProvider>
+      </QueryProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+/**
+ * Keeps the splash screen up until BOTH the fonts and the auth-restore are done — hiding
+ * it after fonts alone would show a blank frame while the session is still resolving,
+ * and rendering a loading screen first would make Sign In flash for a returning user
+ * (FR-1.6, ai/ARCHITECTURE.md "The auth gate").
+ */
+function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const { status } = useAuth();
+  const ready = fontsLoaded && status !== 'loading';
+
   useEffect(() => {
-    if (fontsLoaded) {
+    if (ready) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [ready]);
 
-  if (!fontsLoaded) {
+  if (!ready) {
     return null;
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ headerShadowVisible: false }}>
-          <Stack.Screen name="index" options={{ title: 'Tasks' }} />
-        </Stack>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-      </ThemeProvider>
-    </GestureHandlerRootView>
+    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+      <RootNavigator status={status} />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </ThemeProvider>
+  );
+}
+
+function RootNavigator({ status }: { status: AuthStatus }) {
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={status === 'authed'}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'anon'}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   );
 }

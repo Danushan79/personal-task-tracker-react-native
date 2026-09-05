@@ -79,7 +79,7 @@ the relevant phase shipped. The mapping is in the last section.
 
 ## Phase M2 — Shell, auth, and API wiring
 
-- [ ] **M2.1 — Route structure + auth gate**
+- [x] **M2.1 — Route structure + auth gate**
   `Reads:` `ARCHITECTURE.md` (Navigation, folder layout)
   Rewrite `src/app/_layout.tsx` with the providers and the gate. Create the `(auth)` and
   `(app)` groups and their layouts. **Delete `src/app/index.tsx`** (the template placeholder).
@@ -101,7 +101,7 @@ the relevant phase shipped. The mapping is in the last section.
   Dates are `string`, never `Date`.
   **Accept:** every endpoint in §7 has a typed function; `CompleteResponse` is the union.
 
-- [ ] **M2.4 — Auth provider + secure storage**
+- [x] **M2.4 — Auth provider + secure storage**
   `Reads:` `ARCHITECTURE.md` (State, Token storage)
   `expo-secure-store` wrapper; context exposing `{ status, user, signIn, signUp, signOut }`;
   restore-on-boot; a failed refresh signs the user out.

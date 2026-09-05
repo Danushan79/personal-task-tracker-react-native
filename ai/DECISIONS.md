@@ -211,6 +211,45 @@ That is the explicit intent.
 
 ---
 
+## D-M12 — `Stack.Protected` guards for the auth gate, not a manual `<Redirect>`
+**2026-09-05 · Accepted**
+
+**Decision:** `_layout.tsx`'s root navigator uses `<Stack.Protected guard={...}>` around the
+`(app)` and `(auth)` group screens, rather than the `if (status==='loading') return null;
+return <Redirect .../>` pattern sketched in `ARCHITECTURE.md` "The auth gate".
+
+**Why:** `ARCHITECTURE.md` predates checking what this SDK actually ships. Expo Router in
+SDK 57 exposes `Stack.Protected` (`expo-router/build/views/Protected`), the maintained,
+purpose-built primitive for exactly this case — it removes a route from the navigator
+entirely when its guard is false, with no flash and no risk of the redirect firing again on
+every re-render of the root layout (the manual pattern's failure mode once other routes
+mount underneath it). Splash-hold behaviour is unchanged: `AppShell` still keeps the splash
+screen up until both fonts and `status !== 'loading'`.
+
+**Cost:** none identified. Functionally equivalent to the documented intent; more robust.
+
+---
+
+## D-M13 — `@expo/vector-icons` was not actually present; installed in M1.3
+**2026-09-05 · Correction**
+
+**Decision:** `npx expo install @expo/vector-icons` was run before building `<Icon>`.
+
+**Why:** both `TASKS.md` M0.2 and `DECISIONS.md` D-M03 stated it was "already present" as a
+transitive Expo dependency. It was not in `package.json`, `package-lock.json`, or
+`node_modules` — `require.resolve` failed outright. Verified the glyph names in the mapping
+table against the installed package's own glyph-map JSON (`MaterialIcons.json` /
+`MaterialCommunityIcons.json`) rather than trusting the table blind; all 41 resolved,
+including the `home`/`work`/`favorite` fill pairs (`home-filled` exists; `home-outline`
+does not — filled/outline pairs are asymmetric per icon, not a fixed suffix convention).
+
+**Note for future sessions:** don't trust this file's claims about what's "already
+installed" without checking `node_modules` — this is the second stale claim found (see also
+the M0.1 note that the API base URL was visibly rendered on-screen, which the owner later
+asked to remove entirely).
+
+---
+
 ## Backend decisions that constrain this repo
 
 Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:
