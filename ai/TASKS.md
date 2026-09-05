@@ -173,26 +173,26 @@ the relevant phase shipped. The mapping is in the last section.
 
 > **Needs backend B5** (`GET /dashboard/summary`).
 
-- [ ] **M4.1 — `useDashboard` hook + summary tiles**
+- [x] **M4.1 — `useDashboard` hook + summary tiles**
   `Reads:` `API_CONTRACT.md` §5, `SCREEN_ANALYSIS.md` §3 (Summary tiles)
   Query keyed `['dashboard', tz]`, refetch on focus. The 2-column tile grid with the
   full-width Overdue tile, **hidden when `counts.overdue === 0`**.
   **Accept:** counts match the API; the Overdue tile is absent at zero.
 
-- [ ] **M4.2 — Sections + top app bar**
+- [x] **M4.2 — Sections + top app bar**
   `Reads:` `SCREEN_ANALYSIS.md` §3 (Sections, structure)
   Render `sections[]` **in API order** — no client-side sorting. "View all N" when
   `total > items.length`. App bar with the wordmark and the avatar (initials fallback).
   **Accept:** Today renders before Overdue; a zero section is absent, not empty.
 
-- [ ] **M4.3 — Optimistic completion**
+- [x] **M4.3 — Optimistic completion**
   `Reads:` `ARCHITECTURE.md` (Optimistic completion), `SCREEN_ANALYSIS.md` §3
   `onMutate`/`onError`/`onSettled`. Row lingers ~2s, then animates out. Handle
   `nextOccurrence` in the response with a toast.
   **Accept:** the checkbox fills instantly with the network throttled; a forced failure
   reverts it and shows an inline error, never an alert.
 
-- [ ] **M4.4 — Dashboard states + FAB**
+- [x] **M4.4 — Dashboard states + FAB**
   `Reads:` `SCREEN_ANALYSIS.md` §3 (States), `PRD.md` gaps G9, G10
   Skeletons in card geometry, "No tasks yet", "All caught up", error banner over cached
   content, offline pill. FAB -> `/task/new`.

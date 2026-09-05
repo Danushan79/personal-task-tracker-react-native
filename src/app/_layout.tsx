@@ -61,11 +61,17 @@ function RootNavigator({ status }: { status: AuthStatus }) {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={status === 'authed'}>
         <Stack.Screen name="(app)" />
+        <Stack.Screen name="task/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="task/[id]" />
+        <Stack.Screen name="task/[id]/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="category/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="category/[id]/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="profile" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'anon'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Screen name="terms" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="terms" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
