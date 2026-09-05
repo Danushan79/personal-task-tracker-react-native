@@ -135,11 +135,7 @@ export const Colors = { light, dark } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-/** Low-opacity fill of a category's own colour. Raise alpha to 0.22 in dark mode. */
-export const tint = (hex: string, alpha = 0.12) =>
-  `${hex}${Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, '0')}`;
+export { tint } from '@/constants/tint';
 
 export const Fonts = Platform.select({
   ios: {

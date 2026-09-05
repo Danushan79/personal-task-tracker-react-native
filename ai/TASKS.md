@@ -142,7 +142,7 @@ the relevant phase shipped. The mapping is in the last section.
 
 > Built before the screens so the Dashboard and Tasks list cannot drift apart.
 
-- [ ] **M3.1 — `utils/date.ts`**
+- [x] **M3.1 — `utils/date.ts`**
   `Reads:` `SCREEN_ANALYSIS.md` §3 (time label), `API_CONTRACT.md` (dueAt/hasTime)
   `formatDueLabel(dueAt, hasTime, tz)` covering all 8 cases, `groupTasksByBucket()` for
   the Tasks list, and a device-timezone helper.
