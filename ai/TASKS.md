@@ -129,7 +129,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** 409 renders inline under the email with a "Sign in instead" link; registering
   lands on a Dashboard that already has 4 categories.
 
-- [ ] **M2.8 — Bottom tab bar**
+- [x] **M2.8 — Bottom tab bar**
   `Reads:` `SCREEN_ANALYSIS.md` §3 (structure), `DESIGN_SYSTEM.md` §8
   Three tabs, height 80, `surface` with a 1px top border and **no shadow**, active item as
   a `primaryContainer` pill.
