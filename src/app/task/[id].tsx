@@ -18,6 +18,7 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCompleteTask, useReopenTask, useTask } from '@/hooks/use-tasks';
 import { useTheme } from '@/hooks/use-theme';
+import { cancelTaskNotification, syncTaskNotification } from '@/services/task-notifications';
 import { formatDueLabel, getDeviceTimeZone, toApiDateString, toApiTimeString } from '@/utils/date';
 
 const RECURRENCE_LABELS: Record<string, string> = {
@@ -52,6 +53,7 @@ export default function TaskDetailsScreen() {
     setDeleteError(null);
     try {
       await taskApi.remove(id);
+      void cancelTaskNotification(id);
       invalidateAfterMutation();
       router.back();
     } catch (err) {
@@ -67,10 +69,11 @@ export default function TaskDetailsScreen() {
     if (event.type !== 'set' || !selected || !task) return;
 
     try {
-      await taskApi.reschedule(id, {
+      const rescheduled = await taskApi.reschedule(id, {
         dueDate: toApiDateString(selected),
         dueTime: task.hasTime ? toApiTimeString(selected) : undefined,
       });
+      void syncTaskNotification(rescheduled);
       invalidateAfterMutation();
     } catch (err) {
       setRescheduleError(

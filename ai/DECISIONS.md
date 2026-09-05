@@ -293,6 +293,47 @@ will need it.
 
 ---
 
+## D-M16 — Task reminders: local on-device notifications only, no backend
+
+**2026-09-05 · Accepted**
+
+**Decision:** `src/services/task-notifications.ts` schedules an OS-level local
+notification via `expo-notifications` whenever a task has a future due date, using the
+task's own `id` as the notification's `identifier`. No backend endpoint, no device-token
+model, no scheduled job — see `OPEN_QUESTIONS.md` Q12 for the full context and the
+server-push alternative this rejects for now.
+
+**Why:** matches this project's existing pattern for undesigned, infra-heavy features
+(see D-013 in the backend repo, on voice) — ship the part that needs no new product
+decisions and no new server surface, and record the rest as an open question rather than
+inventing a settings screen and a scheduler that were never asked for.
+
+**Trigger timing (confirmed with the owner):** exactly `dueAt` for a timed task
+(`hasTime: true`); 9:00 AM local on the due date for a date-only one (`hasTime: false`,
+stored at 23:59:59.999 local per backend D-003 — firing then would be useless). This logic
+lives in `src/utils/task-reminder.ts` (`computeTriggerDate`), deliberately split out of
+`task-notifications.ts` so it stays free of any `expo-notifications`/`react-native`
+import — importing either at module scope pulls in RN's `__DEV__` global, which throws
+under plain Vitest (`ai/TESTING.md`, "pure-logic tests only, no React Native environment
+needed").
+
+**Using the task id as the notification identifier** means cancelling or rescheduling a
+task's reminder is just `cancelScheduledNotificationAsync(task.id)` — no separate
+AsyncStorage-backed id-mapping table to keep in sync.
+
+**Confirmed via Expo's docs:** local scheduled notifications remain fully supported in
+Expo Go (only *remote* push was dropped there, SDK 53+ on Android), so this does not
+change how the app must be run — Expo Go compatibility, the thing D-013 protected for
+voice, is preserved here too.
+
+**Cost / known limitation:** notifications are only ever scheduled as a side effect of a
+mutation made through this app (create/update/complete/reopen/delete/reschedule). A task
+that existed before this feature shipped, or was created on another device, gets no
+reminder until it's next touched here. A full reconciliation pass was judged not worth the
+complexity for a feature with no design behind it yet — revisit if it turns out to matter.
+
+---
+
 ## Backend decisions that constrain this repo
 
 Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:

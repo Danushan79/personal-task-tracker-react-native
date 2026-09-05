@@ -6,12 +6,15 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useTaskNotificationRouter } from '@/hooks/use-task-notification-router';
 import { useThemePreference } from '@/hooks/use-theme-preference';
 import { AuthProvider, type AuthStatus } from '@/providers/auth-provider';
 import { QueryProvider } from '@/providers/query-provider';
 import { ThemePreferenceProvider } from '@/providers/theme-preference-provider';
+import { configureNotifications } from '@/services/task-notifications';
 
 SplashScreen.preventAutoHideAsync();
+configureNotifications();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
@@ -40,6 +43,8 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
   const isDark = resolvedScheme === 'dark';
   const { status } = useAuth();
   const ready = fontsLoaded && status !== 'loading';
+
+  useTaskNotificationRouter();
 
   useEffect(() => {
     if (ready) {

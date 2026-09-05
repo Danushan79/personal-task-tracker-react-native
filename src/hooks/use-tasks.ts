@@ -7,7 +7,16 @@ import {
 } from '@tanstack/react-query';
 
 import { taskApi } from '@/api/task.api';
-import type { CreateTaskRequest, DashboardSummary, ListTasksParams, Paginated, Task, UpdateTaskRequest } from '@/types/api';
+import { cancelTaskNotification, syncTaskNotification } from '@/services/task-notifications';
+import {
+  hasNextOccurrence,
+  type CreateTaskRequest,
+  type DashboardSummary,
+  type ListTasksParams,
+  type Paginated,
+  type Task,
+  type UpdateTaskRequest,
+} from '@/types/api';
 
 export function useTask(id: string) {
   return useQuery({
@@ -27,7 +36,10 @@ export function useCreateTask() {
 
   return useMutation({
     mutationFn: (body: CreateTaskRequest) => taskApi.create(body),
-    onSuccess: () => invalidateTaskLists(queryClient),
+    onSuccess: (task) => {
+      invalidateTaskLists(queryClient);
+      void syncTaskNotification(task);
+    },
   });
 }
 
@@ -36,9 +48,10 @@ export function useUpdateTask(id: string) {
 
   return useMutation({
     mutationFn: (body: UpdateTaskRequest) => taskApi.update(id, body),
-    onSuccess: () => {
+    onSuccess: (task) => {
       invalidateTaskLists(queryClient);
       queryClient.invalidateQueries({ queryKey: ['task', id] });
+      void syncTaskNotification(task);
     },
   });
 }
@@ -110,6 +123,17 @@ export function useCompleteTask() {
         queryClient.setQueryData(key, data);
       });
     },
+    onSuccess: (response) => {
+      // Non-recurring -> bare task; recurring -> { task, nextOccurrence } (API_CONTRACT.md
+      // complete). Either way the completed task's own reminder is cancelled; a recurring
+      // completion also schedules the spawned occurrence's reminder.
+      if (hasNextOccurrence(response)) {
+        void cancelTaskNotification(response.task.id);
+        void syncTaskNotification(response.nextOccurrence);
+      } else {
+        void cancelTaskNotification(response.id);
+      }
+    },
     onSettled: () => {
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ['dashboard'] });
@@ -139,6 +163,10 @@ export function useReopenTask() {
       context?.previous.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
+    },
+    onSuccess: (task) => {
+      // A reopened task may still have a future due date, so it may need its reminder back.
+      void syncTaskNotification(task);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });

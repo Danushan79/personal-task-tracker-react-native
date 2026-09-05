@@ -129,6 +129,36 @@ recorded on the user at registration.
 
 ---
 
+## Q12 — Push notifications: local-only reminders, or real server push?
+
+**Context:** `PRD.md` §5 (backend) lists push notifications/reminders as entirely out of
+scope for v1 — **no notification settings screen was ever designed**, and there is no FR
+for it at all, unlike every other gap in this file. This is not backend-only scope: the
+question also decides what the mobile client must build.
+
+**Current default:** local, on-device notifications only (D-M16) — no backend change, no
+device-token model, no scheduler. The app schedules an OS-level reminder itself, using the
+task's own id as the notification identifier, when a task gets a due date; it cancels or
+reschedules that reminder on every subsequent edit/complete/reopen/delete/reschedule, and
+on sign-out. A reminder fires at the due moment: exactly `dueAt` for a timed task, 9:00 AM
+local on the due date for a date-only one (which is stored at 23:59:59.999 local — firing
+then would be useless).
+
+**Known limitation of the default:** notifications are only ever scheduled as a side
+effect of a mutation made through this app. A task that existed before this feature
+shipped, or was created on another device, gets no reminder until it is next touched here.
+
+**Answer:** _(pending)_
+
+**Alternatives:** real server-push (Expo Push Service -> APNs/FCM) — needed for anything
+cross-device or server-initiated (e.g. a due-soon digest), but requires a new backend
+device-token model, a register/unregister endpoint, and a scheduled job to detect "task is
+now due", none of which exist in this codebase. Also needs its own product decisions this
+file doesn't have answers for yet: reminder lead time, digest vs. per-task, quiet hours,
+and an actual notification-settings screen (opt-out UI).
+
+---
+
 ## Resolved
 
 Question IDs are **stable** — resolved entries keep their original number so existing

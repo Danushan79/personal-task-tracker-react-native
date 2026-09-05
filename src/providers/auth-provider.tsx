@@ -2,6 +2,7 @@ import { createContext, useEffect, useState, type ReactNode } from 'react';
 
 import { authApi } from '@/api/auth.api';
 import { setAuthHandlers, setAuthTokens } from '@/api/client';
+import { cancelAllTaskNotifications } from '@/services/task-notifications';
 import type { AuthResponse, LoginRequest, RegisterRequest, User } from '@/types/api';
 import { secureStorage } from '@/utils/storage';
 
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         secureStorage.clearRefreshToken().catch(() => {});
         setUser(null);
         setStatus('anon');
+        void cancelAllTaskNotifications();
       },
     });
   }, []);
@@ -86,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await secureStorage.clearRefreshToken();
     setUser(null);
     setStatus('anon');
+    void cancelAllTaskNotifications();
 
     if (refreshToken) {
       authApi.logout({ refreshToken }).catch(() => {});
