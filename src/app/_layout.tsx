@@ -3,12 +3,13 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useAuth } from '@/hooks/use-auth';
+import { useThemePreference } from '@/hooks/use-theme-preference';
 import { AuthProvider, type AuthStatus } from '@/providers/auth-provider';
 import { QueryProvider } from '@/providers/query-provider';
-import { useAuth } from '@/hooks/use-auth';
+import { ThemePreferenceProvider } from '@/providers/theme-preference-provider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,11 +18,13 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryProvider>
-        <AuthProvider>
-          <AppShell fontsLoaded={fontsLoaded} />
-        </AuthProvider>
-      </QueryProvider>
+      <ThemePreferenceProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <AppShell fontsLoaded={fontsLoaded} />
+          </AuthProvider>
+        </QueryProvider>
+      </ThemePreferenceProvider>
     </GestureHandlerRootView>
   );
 }
@@ -33,8 +36,8 @@ export default function RootLayout() {
  * (FR-1.6, ai/ARCHITECTURE.md "The auth gate").
  */
 function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { resolvedScheme } = useThemePreference();
+  const isDark = resolvedScheme === 'dark';
   const { status } = useAuth();
   const ready = fontsLoaded && status !== 'loading';
 

@@ -309,7 +309,7 @@ the relevant phase shipped. The mapping is in the last section.
 
 > **Needs backend B2.**
 
-- [ ] **M8.1 — Categories screen**
+- [x] **M8.1 — Categories screen**
   `Reads:` `SCREEN_ANALYSIS.md` §7, `DESIGN_SYSTEM.md` §1 (tint)
   `CategoryRow` with the icon circle, name, count (singular "1 task"), and overflow menu.
   Tint derived from the stored `color`, **not** the mock's hardcoded per-row tints.
@@ -323,13 +323,13 @@ the relevant phase shipped. The mapping is in the last section.
   Defaults: `work`, `#0058bd`.
   **Accept:** 409 renders inline under the name; every swatch has a colour-name label.
 
-- [ ] **M8.3 — Category delete with reassignment**
+- [x] **M8.3 — Category delete with reassignment**
   `Reads:` `SCREEN_ANALYSIS.md` §7 (Delete flow), `API_CONTRACT.md` §3
   Three-option sheet when the category has tasks; a simple confirm when it has none.
   **Accept:** "Move tasks to..." sends `?reassignTo=`; "Remove the category only" sends no
   param and leaves those tasks uncategorised.
 
-- [ ] **M8.4 — Profile / Settings (gap G4)**
+- [x] **M8.4 — Profile / Settings (gap G4)**
   `Reads:` `SCREEN_ANALYSIS.md` §9, `OPEN_QUESTIONS.md` Q5
   Avatar or initials, name, email, theme preference, terms link, Sign Out.
   Wire the hamburger and the avatar to it.

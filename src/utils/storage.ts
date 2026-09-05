@@ -12,3 +12,15 @@ export const secureStorage = {
   setRefreshToken: (token: string): Promise<void> => SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token),
   clearRefreshToken: (): Promise<void> => SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
 };
+
+/**
+ * Non-credential app settings (currently just the theme preference). Not sensitive, but
+ * reusing SecureStore avoids adding AsyncStorage as a second storage dependency for one
+ * small string.
+ */
+const THEME_PREFERENCE_KEY = 'themePreference';
+
+export const preferencesStorage = {
+  getThemePreference: (): Promise<string | null> => SecureStore.getItemAsync(THEME_PREFERENCE_KEY),
+  setThemePreference: (value: string): Promise<void> => SecureStore.setItemAsync(THEME_PREFERENCE_KEY, value),
+};
