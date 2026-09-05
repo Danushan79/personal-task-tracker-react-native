@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -9,9 +10,11 @@ export interface EmptyStateProps {
   icon: IconName;
   title: string;
   description?: string;
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
-export function EmptyState({ icon, title, description }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, actionLabel, onAction }: EmptyStateProps) {
   const theme = useTheme();
 
   return (
@@ -24,6 +27,11 @@ export function EmptyState({ icon, title, description }: EmptyStateProps) {
         <ThemedText type="bodyMd" themeColor="onSurfaceVariant" style={styles.centered}>
           {description}
         </ThemedText>
+      )}
+      {actionLabel && onAction && (
+        <View style={styles.action}>
+          <Button label={actionLabel} variant="outlined" onPress={onAction} />
+        </View>
       )}
     </View>
   );
@@ -38,5 +46,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  action: {
+    marginTop: Spacing.sm,
   },
 });

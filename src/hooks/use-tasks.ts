@@ -1,7 +1,23 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 
 import { taskApi } from '@/api/task.api';
-import type { DashboardSummary, Task } from '@/types/api';
+import type { DashboardSummary, ListTasksParams, Paginated, Task } from '@/types/api';
+
+const PAGE_SIZE = 20;
+
+export function useTaskList(params: Omit<ListTasksParams, 'page' | 'limit'>) {
+  return useInfiniteQuery({
+    queryKey: ['tasks', params],
+    queryFn: ({ pageParam }) => taskApi.list({ ...params, page: pageParam, limit: PAGE_SIZE }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
+  });
+}
 
 function patchTaskInDashboardCaches(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -15,6 +31,17 @@ function patchTaskInDashboardCaches(
       sections: old.sections.map((section) => ({
         ...section,
         items: section.items.map((task) => (task.id === id ? { ...task, ...patch } : task)),
+      })),
+    };
+  });
+
+  queryClient.setQueriesData<InfiniteData<Paginated<Task>>>({ queryKey: ['tasks'] }, (old) => {
+    if (!old) return old;
+    return {
+      ...old,
+      pages: old.pages.map((page) => ({
+        ...page,
+        items: page.items.map((task) => (task.id === id ? { ...task, ...patch } : task)),
       })),
     };
   });
@@ -32,8 +59,15 @@ export function useCompleteTask() {
     mutationFn: (id: string) => taskApi.complete(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ['dashboard'] });
-      const previous = queryClient.getQueriesData<DashboardSummary>({ queryKey: ['dashboard'] });
-      patchTaskInDashboardCaches(queryClient, id, { status: 'completed', completedAt: new Date().toISOString() });
+      await queryClient.cancelQueries({ queryKey: ['tasks'] });
+      const previous = [
+        ...queryClient.getQueriesData<DashboardSummary>({ queryKey: ['dashboard'] }),
+        ...queryClient.getQueriesData<InfiniteData<Paginated<Task>>>({ queryKey: ['tasks'] }),
+      ];
+      patchTaskInDashboardCaches(queryClient, id, {
+        status: 'completed',
+        completedAt: new Date().toISOString(),
+      });
       return { previous };
     },
     onError: (_error, _id, context) => {
@@ -58,7 +92,11 @@ export function useReopenTask() {
     mutationFn: (id: string) => taskApi.reopen(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ['dashboard'] });
-      const previous = queryClient.getQueriesData<DashboardSummary>({ queryKey: ['dashboard'] });
+      await queryClient.cancelQueries({ queryKey: ['tasks'] });
+      const previous = [
+        ...queryClient.getQueriesData<DashboardSummary>({ queryKey: ['dashboard'] }),
+        ...queryClient.getQueriesData<InfiniteData<Paginated<Task>>>({ queryKey: ['tasks'] }),
+      ];
       patchTaskInDashboardCaches(queryClient, id, { status: 'pending', completedAt: null });
       return { previous };
     },

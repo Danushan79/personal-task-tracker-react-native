@@ -204,20 +204,20 @@ the relevant phase shipped. The mapping is in the last section.
 
 > **Needs backend B3.** Confirm the approach against `OPEN_QUESTIONS.md` Q3 before starting.
 
-- [ ] **M5.1 — Screen + grouped list**
+- [x] **M5.1 — Screen + grouped list**
   `Reads:` `SCREEN_ANALYSIS.md` §4, `API_CONTRACT.md` §4
   `FlatList` with the six client-side date groups, reusing `SectionHeader` and `TaskCard`.
   Infinite scroll on `page`, pull-to-refresh.
   **Accept:** 100 tasks scroll smoothly; groups are correct across a day boundary.
 
-- [ ] **M5.2 — Filters**
+- [x] **M5.2 — Filters**
   `Reads:` `SCREEN_ANALYSIS.md` §4
   Category chip row (reusing `CategoryPill`), Active/Completed segmented control, and
   deep-link params `?categoryId=` and `?bucket=`.
   **Accept:** tapping a category row on the Categories tab lands here pre-filtered;
   tapping a dashboard tile lands here on that bucket.
 
-- [ ] **M5.3 — States**
+- [x] **M5.3 — States**
   `Reads:` `SCREEN_ANALYSIS.md` §4 (States)
   **Accept:** the filtered-empty message names the filter and offers "Clear filter" —
   distinct from the unfiltered-empty message. **Then typecheck + lint.**
