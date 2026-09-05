@@ -250,6 +250,25 @@ asked to remove entirely).
 
 ---
 
+## D-M14 — `useState(() => new Animated.Value(x))`, never `useRef(...).current` for it
+**2026-09-05 · Accepted**
+
+**Decision:** every `Animated.Value` used for press-scale or shimmer animation (`Button`,
+`Fab`, `Skeleton` so far) is created with `useState(() => new Animated.Value(x))[0]`, not
+the common `useRef(new Animated.Value(x)).current` idiom.
+
+**Why:** this repo's `eslint-config-expo` (via `reactCompiler: true`) enables
+`react-hooks/refs`, which hard-errors on reading `ref.current` during render — including
+the lazy-init-via-ref pattern, even though it only runs once. `useState`'s lazy initializer
+is compiler-safe and gives the same "create once" behaviour.
+
+**Apply this in every future component that needs a stable mutable value across renders**
+(M3.2 `TaskCard`'s strikethrough, M3.4 `BottomSheet`, M9.4 the mic pulse) — reach for
+`useState`, not `useRef`, whenever the value itself (not a DOM/native handle) is what's
+being held onto.
+
+---
+
 ## Backend decisions that constrain this repo
 
 Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:

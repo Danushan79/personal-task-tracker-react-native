@@ -107,7 +107,7 @@ the relevant phase shipped. The mapping is in the last section.
   restore-on-boot; a failed refresh signs the user out.
   **Accept:** tokens survive an app restart; nothing is written to `AsyncStorage`.
 
-- [ ] **M2.5 — Core UI primitives**
+- [x] **M2.5 — Core UI primitives**
   `Reads:` `DESIGN_SYSTEM.md` §8, `SCREEN_ANALYSIS.md` (Shared components)
   `Button` (primary/outlined/text), `TextField` (leading icon, trailing slot, error text,
   focus border), `Checkbox`, `Fab`, `Skeleton`, `EmptyState`, `ErrorBanner`.
