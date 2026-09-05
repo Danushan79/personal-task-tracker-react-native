@@ -87,14 +87,14 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** a cold start with no token lands on Sign In; with a token, on the Dashboard;
   **Sign In never flashes** for an authenticated user.
 
-- [ ] **M2.2 — Extend the API client**
+- [x] **M2.2 — Extend the API client**
   `Reads:` `ARCHITECTURE.md` (Auth and the API client), `API_CONTRACT.md` (Conventions)
   Add the `Authorization` header, `X-Timezone`, and single-flight 401 -> refresh -> retry-once.
   **Do not rewrite the file** — the existing timeout and `ApiError` handling is good.
   **Accept:** six concurrent requests hitting 401 trigger **exactly one** refresh call.
   This is the subtlest bug in the client — test it deliberately with a mocked fetch.
 
-- [ ] **M2.3 — `src/types/api.ts` + resource modules**
+- [x] **M2.3 — `src/types/api.ts` + resource modules**
   `Reads:` `API_CONTRACT.md` (all of it — this is the one task that reads the whole contract)
   Hand-written types for every request and response shape, then `auth.api.ts`,
   `task.api.ts`, `category.api.ts`, `dashboard.api.ts` as thin typed wrappers.
