@@ -65,6 +65,7 @@ function RootNavigator({ status }: { status: AuthStatus }) {
       <Stack.Protected guard={status === 'anon'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      <Stack.Screen name="terms" options={{ presentation: 'modal', headerShown: false }} />
     </Stack>
   );
 }

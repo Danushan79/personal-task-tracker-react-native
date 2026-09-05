@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -10,13 +10,15 @@ export interface TextFieldProps extends TextInputProps {
   leadingIcon?: IconName;
   trailing?: ReactNode;
   error?: string;
+  ref?: Ref<TextInput>;
 }
 
 /**
  * The one text-field style, everywhere (D-M04): `surface` fill, radius 8, and a
  * transparent 2px bottom border that turns `primary` on focus.
+ * `ref` forwards to the underlying `TextInput` (React 19 ref-as-prop — no `forwardRef`).
  */
-export function TextField({ leadingIcon, trailing, error, style, onFocus, onBlur, ...inputProps }: TextFieldProps) {
+export function TextField({ leadingIcon, trailing, error, style, onFocus, onBlur, ref, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
 
@@ -33,6 +35,7 @@ export function TextField({ leadingIcon, trailing, error, style, onFocus, onBlur
       >
         {leadingIcon && <Icon name={leadingIcon} size={20} color={theme.onSurfaceVariant} />}
         <TextInput
+          ref={ref}
           style={[styles.input, { color: theme.onSurface }, style]}
           placeholderTextColor={theme.outline}
           onFocus={(event) => {

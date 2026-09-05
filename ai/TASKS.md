@@ -115,14 +115,14 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** a scratch screen shows every primitive in both light and dark; the checkbox
   visual is 24px inside a 48px pressable.
 
-- [ ] **M2.6 — Sign In screen**
+- [x] **M2.6 — Sign In screen**
   `Reads:` `SCREEN_ANALYSIS.md` §1
   Filled field style (**not** the underlined variant on the mock — see D-M04), visibility
   toggle, forgot-password link, keyboard handling, all error cases.
   **Accept:** a 401 shows *"Incorrect email or password"* with no hint as to which; 429 and
   network failure have their own messages.
 
-- [ ] **M2.7 — Sign Up screen + forgot-password stub**
+- [x] **M2.7 — Sign Up screen + forgot-password stub**
   `Reads:` `SCREEN_ANALYSIS.md` §2, `OPEN_QUESTIONS.md` Q4
   Three fields, inline validation on blur, terms copy with a link to `/terms`, and
   `acceptedTerms: true` sent on submit (no checkbox — see §2).
