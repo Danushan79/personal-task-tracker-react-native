@@ -161,7 +161,7 @@ the relevant phase shipped. The mapping is in the last section.
   the error variant. `StatusBadge` handles high-priority / completed / overdue.
   **Accept:** rendered side by side against the mock, spacing and colours match.
 
-- [ ] **M3.4 — `BottomSheet`**
+- [x] **M3.4 — `BottomSheet`**
   `Reads:` `SCREEN_ANALYSIS.md` §6 (delete dialog), `DESIGN_SYSTEM.md` §5, §6
   Reanimated slide-up, 40% scrim, dismiss on scrim tap and on Android back.
   **Accept:** 300ms in and out; the Android hardware back button closes it rather than

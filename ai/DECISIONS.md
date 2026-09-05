@@ -269,6 +269,30 @@ being held onto.
 
 ---
 
+## D-M15 — Mount-through-exit-animation needs one targeted `set-state-in-effect` disable
+**2026-09-05 · Accepted**
+
+**Decision:** `BottomSheet` keeps a `mounted` boolean, set `true` synchronously inside a
+`useEffect` when `visible` becomes `true` (so the `Modal` stays alive during the 300ms exit
+animation before actually unmounting via the `withTiming` completion callback). The
+`setMounted(true)` line carries a targeted `// eslint-disable-next-line
+react-hooks/set-state-in-effect`.
+
+**Why:** this repo's `react-hooks/set-state-in-effect` rule (from the React Compiler
+ESLint plugin) flags synchronous `setState` in an effect body as a cascading-render risk.
+That's the right default, but "stay mounted through an exit animation" genuinely cannot be
+expressed as a pure render-time derivation of `visible` — the whole point is that the
+rendered state *lags* the prop by one animation duration. The closing-direction `setMounted
+(false)` call already happens correctly inside the Reanimated `withTiming` callback (an
+async completion, not a render-cycle concern), so only the opening direction needed the
+disable.
+
+**Apply this same shape** to any future component with the same lifecycle — M9.5's
+transcription panel (slides in on `listening`, out on finish/cancel) is the next one that
+will need it.
+
+---
+
 ## Backend decisions that constrain this repo
 
 Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:
