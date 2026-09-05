@@ -52,7 +52,7 @@ the relevant phase shipped. The mapping is in the last section.
   Also update `use-theme.ts` for the new shape.
   **Accept:** `npm run typecheck` passes; nothing imports the old `Spacing` names.
 
-- [ ] **M1.2 — Inter fonts + `ThemedText` rewrite**
+- [x] **M1.2 — Inter fonts + `ThemedText` rewrite**
   `Reads:` `DESIGN_SYSTEM.md` §2
   Load `Inter_400Regular`, `Inter_600SemiBold`, `Inter_700Bold` via `expo-font`; hold the
   splash screen until they resolve. Rewrite `themed-text.tsx` with the six design roles

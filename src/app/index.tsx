@@ -9,10 +9,9 @@ export default function HomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
-        <ThemedText type="subtitle">Personal Task Tracker</ThemedText>
-        <ThemedText themeColor="onSurfaceVariant">
-          Scaffold ready. Build the task list in{' '}
-          <ThemedText type="code">src/app/index.tsx</ThemedText>.
+        <ThemedText type="headlineLgMobile">Personal Task Tracker</ThemedText>
+        <ThemedText type="bodyMd" themeColor="onSurfaceVariant">
+          Scaffold ready. Build the task list in src/app/index.tsx.
         </ThemedText>
       </SafeAreaView>
     </ThemedView>
