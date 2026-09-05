@@ -61,7 +61,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** no text flashes a fallback font on cold start; `letterSpacing` uses the
   **point** values from the table, not em.
 
-- [ ] **M1.3 — `<Icon>` component**
+- [x] **M1.3 — `<Icon>` component**
   `Reads:` `DESIGN_SYSTEM.md` §7
   Wraps `MaterialIcons` + `MaterialCommunityIcons`. Props: `name` (a design symbol name),
   `size`, `color`, `filled`. All 41 rows of the mapping table, plus the filled/outlined swaps.
