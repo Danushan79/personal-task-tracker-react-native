@@ -276,12 +276,12 @@ the relevant phase shipped. The mapping is in the last section.
 
 > **Needs backend B3 + B4.**
 
-- [ ] **M7.1 — Header, badges, hero**
+- [x] **M7.1 — Header, badges, hero**
   `Reads:` `SCREEN_ANALYSIS.md` §6 (Header, a, b, c), `PRD.md` gap G12
   Back / edit / delete. Badges only where they apply — a plain pending task shows none.
   **Accept:** a medium-priority pending task renders zero badges.
 
-- [ ] **M7.2 — Late completion alert + detail cards**
+- [x] **M7.2 — Late completion alert + detail cards**
   `Reads:` `SCREEN_ANALYSIS.md` §6 (d, e), `API_CONTRACT.md` (GET /tasks/:id)
   The alert renders only when `lateCompletion.isLate`, with the date and day count bold
   inside the sentence and correct 1-day singular. Cards bind to **`originalDueAt`**, and a
@@ -289,14 +289,14 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** a task completed 1 day late reads "1 day", not "1 days"; a rescheduled task
   shows both dates, so the alert never contradicts the card below it.
 
-- [ ] **M7.3 — Action bar: complete / reopen / reschedule**
+- [x] **M7.3 — Action bar: complete / reopen / reschedule**
   `Reads:` `SCREEN_ANALYSIS.md` §6 (f), `API_CONTRACT.md` §4, `PRD.md` gap G6
   The primary button's label and icon flip with `status`. Reschedule opens the picker
   prefilled with the current due date.
   **Accept:** the button reads "Mark Incomplete" on a completed task and "Mark Complete"
   otherwise; a past reschedule date surfaces the API's 422 as a readable message.
 
-- [ ] **M7.4 — Delete + states**
+- [x] **M7.4 — Delete + states**
   `Reads:` `SCREEN_ANALYSIS.md` §6 (g, States), `PRD.md` gap G5
   Bottom-sheet confirmation. Copy is *"This action is permanent and cannot be undone."* —
   **drop the subtasks sentence.** On success, `router.back()` and invalidate.
