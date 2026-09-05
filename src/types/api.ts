@@ -172,7 +172,7 @@ export interface CreateTaskRequest {
   recurrence?: TaskRecurrence;
 }
 
-export type UpdateTaskRequest = Partial<CreateTaskRequest> & { dueDate?: string | null };
+export type UpdateTaskRequest = Omit<Partial<CreateTaskRequest>, 'dueDate'> & { dueDate?: string | null };
 
 export interface RescheduleTaskRequest {
   dueDate: string;

@@ -4,6 +4,25 @@ export function getDeviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+/**
+ * Serialise a locally-picked date/time for the API — `YYYY-MM-DD` / `HH:mm`, read from the
+ * `Date`'s **local** getters, never `toISOString()` (which is UTC and can shift the day).
+ * The server composes the instant from these two strings (D-002/D-M09) — never send a
+ * composed ISO timestamp from the client.
+ */
+export function toApiDateString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function toApiTimeString(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
 interface DateParts {
   year: number;
   month: number;

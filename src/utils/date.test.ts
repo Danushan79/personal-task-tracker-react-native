@@ -1,7 +1,24 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '@/types/api';
-import { formatDueLabel, groupTasksByBucket } from '@/utils/date';
+import { formatDueLabel, groupTasksByBucket, toApiDateString, toApiTimeString } from '@/utils/date';
+
+describe('toApiDateString / toApiTimeString', () => {
+  it('reads local calendar getters, never UTC — never a composed ISO timestamp (D-M09)', () => {
+    // A local time that would fall on a different UTC calendar day at extreme offsets;
+    // constructed via local-component Date() so getFullYear/getMonth/getDate agree with
+    // "what the user picked", not with toISOString()'s UTC day.
+    const picked = new Date(2026, 8, 5, 23, 45); // 5 Sep 2026, 23:45 local
+    expect(toApiDateString(picked)).toBe('2026-09-05');
+    expect(toApiTimeString(picked)).toBe('23:45');
+  });
+
+  it('pads single-digit month, day, hour, and minute', () => {
+    const picked = new Date(2026, 0, 5, 4, 5);
+    expect(toApiDateString(picked)).toBe('2026-01-05');
+    expect(toApiTimeString(picked)).toBe('04:05');
+  });
+});
 
 const UTC = 'UTC';
 // Thursday.

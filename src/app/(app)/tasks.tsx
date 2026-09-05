@@ -11,6 +11,7 @@ import { TaskCard } from '@/components/task/task-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Fab } from '@/components/ui/fab';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -107,15 +108,13 @@ export default function TasksScreen() {
         </View>
 
         <View style={styles.segmented}>
-          <SegmentButton
-            label="Active"
-            selected={tab === 'active'}
-            onPress={() => setTab('active')}
-          />
-          <SegmentButton
-            label="Completed"
-            selected={tab === 'completed'}
-            onPress={() => setTab('completed')}
+          <SegmentedControl
+            options={[
+              { value: 'active', label: 'Active' },
+              { value: 'completed', label: 'Completed' },
+            ]}
+            value={tab}
+            onChange={setTab}
           />
         </View>
 
@@ -215,30 +214,6 @@ export default function TasksScreen() {
   );
 }
 
-function SegmentButton({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.segmentButton, selected && { backgroundColor: theme.primaryContainer }]}
-    >
-      <ThemedText
-        type="labelMd"
-        style={{ color: selected ? theme.onPrimaryContainer : theme.onSurfaceVariant }}
-      >
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -254,12 +229,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.marginMobile,
     paddingVertical: Spacing.sm,
-  },
-  segmentButton: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: Spacing.sm,
-    borderRadius: 999,
   },
   chipRow: {
     gap: Spacing.sm,

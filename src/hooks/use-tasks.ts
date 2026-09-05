@@ -1,12 +1,47 @@
 import {
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
 
 import { taskApi } from '@/api/task.api';
-import type { DashboardSummary, ListTasksParams, Paginated, Task } from '@/types/api';
+import type { CreateTaskRequest, DashboardSummary, ListTasksParams, Paginated, Task, UpdateTaskRequest } from '@/types/api';
+
+export function useTask(id: string) {
+  return useQuery({
+    queryKey: ['task', id],
+    queryFn: () => taskApi.get(id),
+  });
+}
+
+function invalidateTaskLists(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  queryClient.invalidateQueries({ queryKey: ['tasks'] });
+  queryClient.invalidateQueries({ queryKey: ['categories'] });
+}
+
+export function useCreateTask() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateTaskRequest) => taskApi.create(body),
+    onSuccess: () => invalidateTaskLists(queryClient),
+  });
+}
+
+export function useUpdateTask(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: UpdateTaskRequest) => taskApi.update(id, body),
+    onSuccess: () => {
+      invalidateTaskLists(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['task', id] });
+    },
+  });
+}
 
 const PAGE_SIZE = 20;
 

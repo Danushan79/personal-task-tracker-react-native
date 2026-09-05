@@ -228,20 +228,20 @@ the relevant phase shipped. The mapping is in the last section.
 
 > **Needs backend B3.**
 
-- [ ] **M6.1 — `TaskForm`: title, description, priority**
+- [x] **M6.1 — `TaskForm`: title, description, priority**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (b, c, g)
   One component serving both `/task/new` and `/task/[id]/edit`. Title uses `headlineMd`
   (22px) — deliberately the largest input on the screen. Priority segmented control
   (gap G2), default Medium.
   **Accept:** Save is disabled while the title is empty.
 
-- [ ] **M6.2 — Category pill row**
+- [x] **M6.2 — Category pill row**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (d), `API_CONTRACT.md` §3
   Horizontal scroll, selected/unselected states, the trailing "+ New" pill opening
   `/category/new` and auto-selecting the result. Re-tapping the selection deselects it.
   **Accept:** a category created from "+ New" is selected on return without a manual tap.
 
-- [ ] **M6.3 — Date, time, and repeat**
+- [x] **M6.3 — Date, time, and repeat**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (e, f), `API_CONTRACT.md` (POST /tasks)
   `@react-native-community/datetimepicker` behind pressable fields. Time disabled until a
   date is set. Repeat bottom-sheet. Both fields clearable.
@@ -249,20 +249,20 @@ the relevant phase shipped. The mapping is in the last section.
   `HH:mm`) — **never** a composed ISO timestamp (D-002). Choosing a repeat with no date
   prompts for a date rather than letting the API 422.
 
-- [ ] **M6.4 — Header, FAB, save, discard**
+- [x] **M6.4 — Header, FAB, save, discard**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (Header, The two save buttons, Behaviour)
   ✕ / title / Save header **and** the check FAB — both, as designed. Discard confirmation
   when dirty. Invalidate `['tasks']`, `['dashboard']`, `['categories']` on success.
   **Accept:** both save affordances work; ✕ with changes prompts, ✕ without changes exits
   straight away.
 
-- [ ] **M6.5 — Edit mode**
+- [x] **M6.5 — Edit mode**
   `Reads:` `SCREEN_ANALYSIS.md` §5, `PRD.md` gap G3
   `/task/[id]/edit` prefills from `GET /tasks/:id`, titles the header "Edit Task", hides
   the mic section, and `PATCH`es only changed fields.
   **Accept:** editing only the title leaves `dueAt` untouched.
 
-- [ ] **M6.6 — Voice section: static layout only**
+- [x] **M6.6 — Voice section: static layout only**
   `Reads:` `SCREEN_ANALYSIS.md` §5 (a), `DESIGN_SYSTEM.md` §8
   The idle-state layout: the 64px `primary-container` mic button with its filled 30px
   `mic` icon, and the "Tap to speak" caption. **No interaction yet** — phase M9 wires it up.
@@ -316,7 +316,7 @@ the relevant phase shipped. The mapping is in the last section.
   Row tap -> `/(app)/tasks?categoryId=`.
   **Accept:** four seeded categories render with their own colours; counts show pending only.
 
-- [ ] **M8.2 — New / Edit Category**
+- [x] **M8.2 — New / Edit Category**
   `Reads:` `SCREEN_ANALYSIS.md` §8, `DESIGN_SYSTEM.md` §7
   Name field, the 5x2 icon grid in the specified order, the 7 colour swatches with
   accessibility labels, and the sticky "Save Category" bar (radius 12, **not** a pill).
