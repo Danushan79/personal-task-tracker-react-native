@@ -10,7 +10,7 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
         <ThemedText type="subtitle">Personal Task Tracker</ThemedText>
-        <ThemedText themeColor="textSecondary">
+        <ThemedText themeColor="onSurfaceVariant">
           Scaffold ready. Build the task list in{' '}
           <ThemedText type="code">src/app/index.tsx</ThemedText>.
         </ThemedText>
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    padding: Spacing.four,
-    gap: Spacing.three,
+    padding: Spacing.marginMobile,
+    gap: Spacing.md,
   },
 });

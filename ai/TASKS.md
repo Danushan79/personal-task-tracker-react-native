@@ -44,7 +44,7 @@ the relevant phase shipped. The mapping is in the last section.
 
 > Everything else depends on these tokens. Getting them wrong here means re-touching every screen.
 
-- [ ] **M1.1 — Replace `src/constants/theme.ts`**
+- [x] **M1.1 — Replace `src/constants/theme.ts`**
   `Reads:` `DESIGN_SYSTEM.md` §1–§5
   Full light + dark palettes, `Spacing`, `Radius`, `Typography`, the `elevation()` helper,
   and `tint()`. **Delete the Expo-template `Colors` and `Spacing` wholesale** — the old
