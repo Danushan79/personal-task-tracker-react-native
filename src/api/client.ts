@@ -68,17 +68,21 @@ async function rawRequest<T>(path: string, options: RequestOptions = {}): Promis
   signal?.addEventListener('abort', () => controller.abort());
 
   try {
+    // FormData (multipart uploads) must not be JSON-stringified, and fetch needs to set its
+    // own Content-Type so the multipart boundary is included.
+    const isFormData = body instanceof FormData;
+
     const response = await fetch(buildUrl(path, params), {
       ...rest,
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(body === undefined || isFormData ? {} : { 'Content-Type': 'application/json' }),
         'X-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(accessToken && !skipAuth ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...headers,
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { body: isFormData ? (body as FormData) : JSON.stringify(body) }),
     });
 
     const isJson = response.headers.get('content-type')?.includes('application/json') ?? false;

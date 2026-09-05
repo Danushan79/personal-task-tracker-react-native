@@ -11,30 +11,31 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { recognizer } from '@/features/voice';
-import { useVoiceCapture } from '@/features/voice/use-voice-capture';
 import { Icon } from '@/components/ui/icon';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useVoiceTaskFill } from '@/hooks/use-voice-task-fill';
+import type { ParsedTaskDraft } from '@/types/api';
 
 export interface VoiceSectionProps {
-  onTranscript: (text: string) => void;
+  onDraft: (draft: ParsedTaskDraft) => void;
 }
 
 /**
  * The idle layout was M6.6's static placeholder; this makes it live (M9.4-M9.6), talking
- * only to `useVoiceCapture` — never `recognizer` directly (ai/ARCHITECTURE.md "Rules").
+ * only to `useVoiceTaskFill` — never `recognizer` directly (ai/ARCHITECTURE.md "Rules").
  */
-export function VoiceSection({ onTranscript }: VoiceSectionProps) {
+export function VoiceSection({ onDraft }: VoiceSectionProps) {
   const theme = useTheme();
   const [available, setAvailable] = useState(false);
-  const { status, interimText, error, toggle } = useVoiceCapture({ onTranscript });
+  const { status, interimText, error, toggle } = useVoiceTaskFill({ onDraft });
 
   const pulse = useSharedValue(1);
   const panelProgress = useSharedValue(0);
   const [panelMounted, setPanelMounted] = useState(false);
 
-  const isActive = status === 'listening' || status === 'transcribing';
+  const isActive = status === 'listening' || status === 'transcribing' || status === 'filling';
 
   useEffect(() => {
     recognizer.isAvailable().then(setAvailable);
@@ -79,8 +80,16 @@ export function VoiceSection({ onTranscript }: VoiceSectionProps) {
 
   const micBackground = isActive ? theme.errorContainer : theme.primaryContainer;
   const micIconColor = isActive ? theme.onErrorContainer : theme.onPrimaryContainer;
-  const caption = status === 'error' ? (error?.message ?? 'Something went wrong.') : isActive ? 'Listening...' : 'Tap to speak';
+  const caption =
+    status === 'error'
+      ? error?.message ?? 'Something went wrong.'
+      : status === 'filling'
+        ? 'Filling in your task…'
+        : isActive
+          ? 'Listening...'
+          : 'Tap to speak';
   const captionColor = status === 'error' ? theme.error : isActive ? theme.primary : theme.outline;
+  const panelLabel = status === 'filling' ? 'Filling in your task…' : 'Transcribing...';
 
   return (
     <View style={styles.container}>
@@ -102,7 +111,7 @@ export function VoiceSection({ onTranscript }: VoiceSectionProps) {
           ]}
         >
           <ThemedText type="bodyMd" themeColor="onSurfaceVariant" style={styles.transcribingLabel}>
-            Transcribing...
+            {panelLabel}
           </ThemedText>
           <ThemedText type="bodyLg">{interimText}</ThemedText>
         </Animated.View>

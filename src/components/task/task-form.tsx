@@ -15,8 +15,15 @@ import { VoiceSection } from '@/components/task/voice-section';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCategories } from '@/hooks/use-categories';
 import { useTheme } from '@/hooks/use-theme';
-import type { CreateTaskRequest, TaskDetail, TaskPriority, TaskRecurrence, UpdateTaskRequest } from '@/types/api';
-import { toApiDateString, toApiTimeString } from '@/utils/date';
+import type {
+  CreateTaskRequest,
+  ParsedTaskDraft,
+  TaskDetail,
+  TaskPriority,
+  TaskRecurrence,
+  UpdateTaskRequest,
+} from '@/types/api';
+import { fromApiDateString, fromApiTimeString, toApiDateString, toApiTimeString } from '@/utils/date';
 import { consumePendingCategorySelection } from '@/utils/pending-selection';
 
 export interface TaskFormValues {
@@ -159,6 +166,20 @@ export function TaskForm({ mode, initialTask, submitting, submitError, onSubmit 
     onSubmit(mode === 'edit' ? toPartialRequestBody(values, initialValues) : toRequestBody(values));
   }
 
+  /** Voice only ever populates `values` — the user still reviews and taps Save, same as typing. */
+  function handleVoiceDraft(draft: ParsedTaskDraft) {
+    setValues((prev) => ({
+      ...prev,
+      title: draft.title || prev.title,
+      description: draft.description ?? prev.description,
+      categoryId: draft.categoryId ?? prev.categoryId,
+      dueDate: draft.dueDate ? fromApiDateString(draft.dueDate) : prev.dueDate,
+      dueTime: draft.dueDate && draft.dueTime ? fromApiTimeString(draft.dueTime) : prev.dueTime,
+      recurrence: draft.recurrence,
+      priority: draft.priority,
+    }));
+  }
+
   function handleSelectRecurrence(option: TaskRecurrence) {
     setShowRepeatSheet(false);
     if (option !== 'none' && !values.dueDate) {
@@ -210,9 +231,7 @@ export function TaskForm({ mode, initialTask, submitting, submitError, onSubmit 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {bannerError && <ErrorBanner message={bannerError} />}
 
-        {mode === 'create' && (
-          <VoiceSection onTranscript={(text) => setValues((prev) => ({ ...prev, title: text }))} />
-        )}
+        {mode === 'create' && <VoiceSection onDraft={handleVoiceDraft} />}
 
         <TextInput
           style={[styles.titleInput, { backgroundColor: theme.surface, color: theme.onSurface }]}

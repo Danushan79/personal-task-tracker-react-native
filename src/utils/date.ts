@@ -23,6 +23,20 @@ export function toApiTimeString(date: Date): string {
   return `${hours}:${minutes}`;
 }
 
+/** The inverse of `toApiDateString` — a local `Date` at midnight on that calendar day. */
+export function fromApiDateString(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
+}
+
+/** The inverse of `toApiTimeString` — a local `Date` (today's date) at that time. */
+export function fromApiTimeString(value: string): Date {
+  const [hours, minutes] = value.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours ?? 0, minutes ?? 0, 0, 0);
+  return date;
+}
+
 interface DateParts {
   year: number;
   month: number;

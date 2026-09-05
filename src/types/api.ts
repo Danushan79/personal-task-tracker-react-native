@@ -189,6 +189,26 @@ export function hasNextOccurrence(
 }
 
 // ---------------------------------------------------------------------------
+// Voice (§6)
+// ---------------------------------------------------------------------------
+
+/** `POST /voice/transcribe` response. */
+export interface TranscribeResponse {
+  text: string;
+}
+
+/** `POST /voice/parse-task` response — a task draft parsed from a transcript, same shapes as `CreateTaskRequest`. */
+export interface ParsedTaskDraft {
+  title: string;
+  description: string | null;
+  categoryId: string | null;
+  dueDate: string | null;
+  dueTime: string | null;
+  recurrence: TaskRecurrence;
+  priority: TaskPriority;
+}
+
+// ---------------------------------------------------------------------------
 // Dashboard (§5)
 // ---------------------------------------------------------------------------
 

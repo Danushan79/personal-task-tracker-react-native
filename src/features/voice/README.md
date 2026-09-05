@@ -1,10 +1,13 @@
 # Voice capture — handoff
 
+**Status: live (D-M17).** `index.ts` registers `RealVoiceRecognizer` — real microphone
+recording via `expo-audio`, transcribed server-side via `POST /voice/transcribe`. What
+this document describes below is still the exact interface it implements.
+`MockVoiceRecognizer` (scripted transcript, fake timing, no microphone/network) stays in
+the tree for dev/tests that want the UI without either.
+
 This app's voice UI (mic button, pulse, transcription panel, error states) is complete
-and talks only to the `VoiceRecognizer` interface below. It is currently backed by
-`MockVoiceRecognizer`, which replays a scripted transcript with fake timing — no
-microphone, no native module, no network. To go live, implement this interface for real
-and change **one line**.
+and talks only to the `VoiceRecognizer` interface below.
 
 ## The interface (`types.ts`)
 
@@ -59,7 +62,7 @@ hook.
 | `requestPermission()` resolving `false` | Status -> `error`, inline caption "Microphone permission was denied." under the mic — never a blocking alert |
 | First `onInterim(text)` call | Status flips `listening` -> `transcribing`; the transcription panel slides in (300ms) below the mic |
 | Every subsequent `onInterim(text)` | Updates the interim text shown in the panel |
-| `onFinal(text)` | The transcript is written into the task's Title field; status returns to `idle`; the panel slides out |
+| `onFinal(text)` | Handed to whatever consumed `onTranscript` — in this app, `use-voice-task-fill.ts`, which sends it to `POST /voice/parse-task` and fills the whole form, not just the title; status returns to `idle`; the panel slides out |
 | `onError(error)` | Status -> `error`; `error.message` renders as an inline caption under the mic; the typed form stays fully usable |
 
 Tapping the mic while `status === 'listening'` calls `session.cancel()` — this must **not**

@@ -334,6 +334,55 @@ complexity for a feature with no design behind it yet — revisit if it turns ou
 
 ---
 
+## D-M17 — Voice goes live: `RealVoiceRecognizer` + a task-domain fill step on top
+**2026-09-05 · Accepted · fulfills D-M11**
+
+**Decision:** `src/features/voice/index.ts` now registers `RealVoiceRecognizer`
+(`real-recognizer.ts`) instead of the mock. It implements the **frozen**
+`VoiceRecognizer` interface exactly as documented — speech-to-text only, via `expo-audio`
+recording + `POST /voice/transcribe` (backend D-014). Turning that transcript into a full
+task draft (category, dates, priority, recurrence — not just the title) is a separate step
+layered *outside* `features/voice`, in a new `src/hooks/use-voice-task-fill.ts`, which calls
+`POST /voice/parse-task` and exposes one added status, `'filling'`, on top of the
+recognizer's own. `VoiceSection` and `TaskForm` were updated accordingly (`onTranscript`
+became `onDraft`).
+
+**Why layered instead of extending `VoiceRecognizer` itself:** the interface's own README
+calls `types.ts` frozen, and for good reason — it's meant to stay a generic speech-to-text
+seam ("renders whatever string the recognizer emits, applies no locale assumptions").
+Baking category/date/priority fields into it would tie a reusable, domain-agnostic contract
+to this one screen's form shape. Keeping the parse step in its own hook means
+`features/voice` still knows nothing about tasks, and the task-domain logic (merging a
+draft into `TaskFormValues`) lives where the rest of the form's logic already does —
+`task-form.tsx`.
+
+**Why a backend proxy, not calling OpenAI from the app:** see backend D-014. No
+`EXPO_PUBLIC_*` OpenAI key exists in this repo — the app never talks to OpenAI directly.
+
+**Recording auto-stops after a fixed ~25s instead of on-device silence detection:** the
+original design's tap-to-cancel semantics (FR-5.5 — a second tap *abandons*, it never
+"stops and sends") assumed a continuous recognizer that stops itself on silence, the way
+native dictation does. A batch Whisper upload has no such thing built in, and building
+real voice-activity detection was judged out of proportion to a personal task-capture
+feature. The owner chose the fixed-duration tradeoff explicitly over changing
+`use-voice-capture.ts`'s frozen `toggle()` behavior (which would have made a second tap
+stop-and-send instead of cancel) — plenty for a spoken task, and it costs zero changes to
+the frozen hook.
+
+**Graceful degradation:** if `parse-task` fails after transcription already succeeded,
+`use-voice-task-fill.ts` still calls `onDraft` with a title-only draft built from the raw
+transcript, plus a non-blocking inline error caption — matching the existing rule that a
+voice error is never a blocking alert and the typed form stays fully usable either way.
+
+**Cost:** `expo-audio` is a real native dependency, and the microphone permission string
+in `app.json` reflects that. This is the "should the owner's implementation later turn out
+to need [something more]" case D-M11/D-013 explicitly anticipated, not an accident — voice
+is no longer required to run in plain Expo Go the way the mock's UI-only phase was, though
+whether it does depends on `expo-audio`'s current Expo Go support and hasn't been verified
+in this session.
+
+---
+
 ## Backend decisions that constrain this repo
 
 Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come up:
@@ -347,3 +396,4 @@ Read these in `../personal-task-tracker-backend/ai/DECISIONS.md` when they come 
 | **D-007** | completing a recurring task returns a `nextOccurrence` — the client branches on it |
 | **D-011** | bare resources, no `{ data }` envelope; the existing `client.ts` already assumes this |
 | **D-012** | one `/dashboard/summary` call drives the whole Dashboard, with sections pre-sorted — do not re-sort them |
+| **D-014** | voice transcription/parsing happens server-side (`/voice/transcribe`, `/voice/parse-task`) — no OpenAI key in this repo, ever |

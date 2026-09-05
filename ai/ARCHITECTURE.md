@@ -49,7 +49,8 @@ src/
 │   ├── auth.api.ts                     typed wrappers per resource
 │   ├── task.api.ts
 │   ├── category.api.ts
-│   └── dashboard.api.ts
+│   ├── dashboard.api.ts
+│   └── voice.api.ts                    [D-M17] transcribe (multipart) + parse-task
 ├── types/
 │   └── api.ts                          TS mirrors of every API_CONTRACT shape
 ├── hooks/
@@ -58,7 +59,8 @@ src/
 │   ├── use-auth.ts                     session context consumer
 │   ├── use-tasks.ts                    query + mutation hooks
 │   ├── use-categories.ts
-│   └── use-dashboard.ts
+│   ├── use-dashboard.ts
+│   └── use-voice-task-fill.ts          [D-M17] wraps useVoiceCapture; transcript -> task draft
 ├── providers/
 │   ├── auth-provider.tsx               token storage, refresh, sign in/out
 │   └── query-provider.tsx              TanStack Query client
@@ -80,7 +82,8 @@ src/
 ├── features/
 │   └── voice/                          see "Voice capture seam" below
 │       ├── types.ts                    VoiceRecognizer interface — THE handoff contract
-│       ├── mock-recognizer.ts          scripted stand-in; the only implementation we ship
+│       ├── mock-recognizer.ts          scripted stand-in; kept for dev/tests (D-M17)
+│       ├── real-recognizer.ts          [D-M17] expo-audio recording + /voice/transcribe
 │       ├── use-voice-capture.ts        state machine driving the UI
 │       └── index.ts                    registration point — the owner edits ONE line here
 ├── utils/
@@ -213,11 +216,21 @@ token may live in memory; the refresh token must not touch anything but SecureSt
 
 ## Voice capture seam
 
-**We build the UI. We do not build speech recognition.** The owner implements the
-recognizer separately (D-M11, `OPEN_QUESTIONS.md` Q1) and drops it in at one line.
+**Status: live (D-M17).** `src/features/voice/index.ts` registers `RealVoiceRecognizer` —
+`expo-audio` recording uploaded to `POST /voice/transcribe` (Whisper, server-side; see the
+backend's `ai/DECISIONS.md` D-014). `MockVoiceRecognizer` stays in the tree for dev/tests
+that don't want a real microphone or network call.
 
-This section is the **handoff contract**. Do not change it without the owner — anything
-they have already built against it breaks.
+Turning the transcript into a **full task draft** (category, dates, priority, recurrence)
+is intentionally *not* part of this seam — `VoiceRecognizer` stays a generic,
+domain-agnostic speech-to-text contract. That step lives in
+`src/hooks/use-voice-task-fill.ts`, which wraps `useVoiceCapture` and calls
+`POST /voice/parse-task`. `VoiceSection`'s prop is `onDraft(draft: ParsedTaskDraft)`, not
+`onTranscript(text)` — see `task-form.tsx` for how a draft merges into `TaskFormValues`.
+
+This section is still the **handoff contract** for the seam itself. Do not change
+`types.ts`, `mock-recognizer.ts`, or `use-voice-capture.ts` without the same deliberateness
+D-M17 used — anything already built against them breaks.
 
 ### The interface — `src/features/voice/types.ts`
 
@@ -262,14 +275,14 @@ records and uploads, it fits behind this — that is the point.
 
 ### Registration — `src/features/voice/index.ts`
 
-The **only** file the owner needs to touch:
+The **only** file that swaps recognizers:
 
 ```ts
-import { MockVoiceRecognizer } from './mock-recognizer';
-// import { RealVoiceRecognizer } from './real-recognizer';   // <- owner's implementation
+import { RealVoiceRecognizer } from './real-recognizer';
+// import { MockVoiceRecognizer } from './mock-recognizer';   // dev-only stand-in
 
-export const recognizer: VoiceRecognizer = new MockVoiceRecognizer();
-// export const recognizer: VoiceRecognizer = new RealVoiceRecognizer();
+export const recognizer: VoiceRecognizer = new RealVoiceRecognizer();
+// export const recognizer: VoiceRecognizer = new MockVoiceRecognizer();
 ```
 
 Nothing else in the app imports a recognizer directly. Components use `useVoiceCapture()`;
@@ -295,11 +308,12 @@ without a real device. All five paths need to be seen at least once (M9.6).
 
 ### The hook — `use-voice-capture.ts`
 
-Owns the state machine; the components stay dumb.
+Owns the state machine; the components stay dumb. **Frozen** — this hook only ever knows
+about a transcript, never a task field.
 
 ```ts
 const { status, interimText, error, toggle, reset } = useVoiceCapture({
-  onTranscript: (text) => setTitle(text),   // FR-5.4
+  onTranscript: (text) => setTitle(text),   // FR-5.4, generic seam-level example
 });
 ```
 
@@ -309,19 +323,32 @@ applying** (FR-5.5); transcribing -> ignore.
 Transitions: `idle -> requesting-permission -> listening -> transcribing -> idle`, with
 `error` reachable from any of them and clearing back to `idle` on the next tap.
 
+`RealVoiceRecognizer` has no on-device silence detection, so it can't naturally end a
+recording the way a continuous native recognizer would — it auto-stops (and uploads) after
+a fixed ~25s (D-M17). A second tap while `listening` still only **cancels**, per FR-5.5 and
+this hook's existing, unchanged contract.
+
+### The task-domain layer on top — `use-voice-task-fill.ts`
+
+`VoiceSection` doesn't call `useVoiceCapture` directly any more — it calls
+`useVoiceTaskFill`, which wraps it and adds exactly one thing: on `onTranscript`, it calls
+`POST /voice/parse-task` and exposes an added `'filling'` status alongside the recognizer's
+own, resolving to `onDraft(draft: ParsedTaskDraft)` instead of a bare string. This is where
+"transcript" becomes "task fields" — deliberately not inside `features/voice` itself.
+
 ### Rules
 
 | Rule | Why |
 | ---- | --- |
 | Only `use-voice-capture.ts` imports `recognizer` | keeps the swap to one file |
 | No component imports from `features/voice/*` except the hook | same |
-| Never add an audio/native dependency to satisfy this seam | that work is the owner's; adding one breaks Expo Go |
-| `isAvailable() === false` hides the whole mic section | the owner's build may not include an engine |
-| A recognizer error is **never** a blocking alert | inline caption under the mic; the typed form still works |
+| `features/voice/*` never imports task types (`ParsedTaskDraft`, `TaskPriority`, …) | the seam stays a generic transcript-only contract; task-shaped logic lives in `use-voice-task-fill.ts` |
+| `isAvailable() === false` hides the whole mic section | some build may not include an engine |
+| A recognizer error, or a parse-task failure, is **never** a blocking alert | inline caption under the mic; the typed form still works |
 | The screen is fully usable with voice broken | it is an accelerator, not the input path |
 
-**Expo Go keeps working** because the mock is plain JavaScript. Preserve that through v1 —
-it is why this feature stopped being a fast-follow (D-M11).
+`MockVoiceRecognizer` is still in the tree (dev/tests only) — swapping `index.ts` back to it
+keeps every UI state reviewable without a microphone or a network call.
 
 ---
 
@@ -420,10 +447,10 @@ spacing number in a component.
 | Use `Date` in an API type | JSON gives strings; parse at format time |
 | Add a second state library | Query already is the store (D-M05) |
 | Use `LayoutAnimation` | unreliable on Android; use Reanimated |
-| Add a native module before phase M9 | breaks Expo Go, which v1 depends on |
 | Import `MaterialIcons` directly | bypasses the mapping; renders empty boxes |
 | Compose an ISO `dueAt` on the client | send `dueDate` + `dueTime`; the server composes (D-002) |
-| Implement speech recognition, or add an audio/native dep for it | out of scope — build to the `VoiceRecognizer` seam (D-M11) |
+| Put an OpenAI (or any) secret key in this repo | voice calls OpenAI from the backend only — see D-M17/D-014 |
+| Add task fields (category, dates, priority) to `features/voice/*` | that seam stays transcript-only; task logic lives in `use-voice-task-fill.ts` (D-M17) |
 | Change `API_CONTRACT.md` here first | the backend copy is canonical |
 
 ---

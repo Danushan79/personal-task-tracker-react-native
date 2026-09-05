@@ -36,7 +36,13 @@
       ],
       "expo-secure-store",
       "@react-native-community/datetimepicker",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Personal Task Tracker to use the microphone to create tasks by voice."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
