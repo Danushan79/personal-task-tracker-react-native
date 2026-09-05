@@ -148,14 +148,14 @@ the relevant phase shipped. The mapping is in the last section.
   the Tasks list, and a device-timezone helper.
   **Accept:** unit tests for all 8 label cases; `hasTime === false` never renders a time.
 
-- [ ] **M3.2 — `TaskCard`**
+- [x] **M3.2 — `TaskCard`**
   `Reads:` `SCREEN_ANALYSIS.md` §3 (TaskCard, Completion interaction), `DESIGN_SYSTEM.md` §8
   Checkbox (48px hit area, swallowing its own tap), title with strikethrough on complete,
   category pill tinted from `category.color`, time label, and the overdue 2px left border.
   **Accept:** tapping the checkbox does **not** navigate; tapping anywhere else does; the
   strikethrough animates in ~200ms.
 
-- [ ] **M3.3 — `SectionHeader`, `SummaryTile`, `StatusBadge`, `CategoryPill`**
+- [x] **M3.3 — `SectionHeader`, `SummaryTile`, `StatusBadge`, `CategoryPill`**
   `Reads:` `SCREEN_ANALYSIS.md` §3, §5, §6; `DESIGN_SYSTEM.md` §8
   `SectionHeader` supports the error variant with a warning icon. `SummaryTile` supports
   the error variant. `StatusBadge` handles high-priority / completed / overdue.
