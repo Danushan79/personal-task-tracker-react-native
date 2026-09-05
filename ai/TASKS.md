@@ -68,7 +68,7 @@ the relevant phase shipped. The mapping is in the last section.
   **Accept:** a scratch screen renders all 41 icons with **no empty boxes**; `event_repeat`
   resolves via MaterialCommunityIcons; `filled` visibly changes `work`, `favorite`, `home`.
 
-- [ ] **M1.4 — `src/constants/taxonomy.ts`**
+- [x] **M1.4 — `src/constants/taxonomy.ts`**
   `Reads:` `API_CONTRACT.md` (§3 allowed icon/color), `DESIGN_SYSTEM.md` §1
   The 10 icons and 7 colours as `as const` tuples with derived union types, plus
   human-readable colour names for accessibility labels. **Must match the backend's
